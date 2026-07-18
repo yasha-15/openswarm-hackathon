@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Echo — AI Meeting Secretary</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "tertiary-container": "#996100",
+                "surface-container": "#e5eeff",
+                "on-primary-container": "#eeefff",
+                "secondary": "#006c49",
+                "secondary-fixed-dim": "#4edea3",
+                "inverse-on-surface": "#eaf1ff",
+                "surface-bright": "#f8f9ff",
+                "background": "#f8f9ff",
+                "surface-container-lowest": "#ffffff",
+                "secondary-fixed": "#6ffbbe",
+                "surface": "#f8f9ff",
+                "on-primary-fixed": "#00174b",
+                "inverse-surface": "#213145",
+                "on-surface-variant": "#434655",
+                "outline-variant": "#c3c6d7",
+                "surface-container-highest": "#d3e4fe",
+                "error": "#ba1a1a",
+                "primary": "#004ac6",
+                "on-error": "#ffffff",
+                "primary-container": "#2563eb",
+                "tertiary-fixed-dim": "#ffb95f",
+                "tertiary-fixed": "#ffddb8",
+                "surface-container-low": "#eff4ff",
+                "secondary-container": "#6cf8bb",
+                "outline": "#737686",
+                "on-tertiary": "#ffffff",
+                "tertiary": "#784b00",
+                "on-error-container": "#93000a",
+                "on-primary-fixed-variant": "#003ea8",
+                "on-secondary": "#ffffff",
+                "inverse-primary": "#b4c5ff",
+                "surface-container-high": "#dce9ff",
+                "on-tertiary-fixed": "#2a1700",
+                "on-tertiary-container": "#ffeedd",
+                "on-background": "#0b1c30",
+                "on-primary": "#ffffff",
+                "on-surface": "#0b1c30",
+                "error-container": "#ffdad6",
+                "on-secondary-container": "#00714d",
+                "primary-fixed-dim": "#b4c5ff",
+                "surface-variant": "#d3e4fe",
+                "surface-dim": "#cbdbf5",
+                "on-secondary-fixed-variant": "#005236",
+                "on-tertiary-fixed-variant": "#653e00",
+                "surface-tint": "#0053db",
+                "on-secondary-fixed": "#002113",
+                "primary-fixed": "#dbe1ff"
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body {
+            background-color: #f8f9ff;
+            font-family: 'Inter', sans-serif;
+        }
+        .ambient-shadow {
+            box-shadow: 0 15px 30px -5px rgba(0, 74, 198, 0.08);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1); opacity: 1; }
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes activePulse {
+            from { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+            to { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+        }
+        .active-step-pulse {
+            animation: activePulse 1.5s infinite alternate;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col pb-16">
+    <!-- TopAppBar -->
+    <header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 py-4 bg-surface-container-lowest border-b border-outline-variant shadow-sm transition-all" id="top-app-bar">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center border border-outline-variant">
+                <span class="material-symbols-outlined text-primary text-[24px]">hearing</span>
+            </div>
+            <span class="text-xl font-bold text-primary font-headline-md">Echo <span class="text-sm font-normal text-on-surface-variant">AI Meeting Secretary</span></span>
+        </div>
+        
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="mt-24 px-6 max-w-[1600px] mx-auto w-full grid grid-cols-1 lg:grid-cols-[460px_1fr] gap-8">
+        
+        <!-- Left Panel: Input Section -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 flex flex-col gap-6 shadow-sm">
+            <div>
+                <h2 class="text-lg font-bold text-on-surface font-headline-sm">1. Input Content</h2>
+                <p class="text-sm text-on-surface-variant mt-1">Select your input type and template, or paste raw text below</p>
+            </div>
+
+            <!-- Mode Selector Toggle -->
+            <div class="flex bg-surface-container-low p-1 rounded-xl border border-outline-variant">
+                <button class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold text-primary bg-surface-container-lowest shadow-sm transition-all active:scale-[0.98]" id="mode-transcript">
+                    <span class="material-symbols-outlined text-[18px]">forum</span> Transcript
+                </button>
+                <button class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold text-on-surface-variant hover:text-primary transition-all active:scale-[0.98]" id="mode-document">
+                    <span class="material-symbols-outlined text-[18px]">description</span> Document
+                </button>
+            </div>
+
+            <!-- Template Select Dropdown -->
+            <div class="flex flex-col gap-2">
+                <label for="template-select" class="text-xs font-bold text-outline uppercase tracking-wider" id="template-select-label">Meeting Template</label>
+                <div class="relative flex items-center">
+                    <select id="template-select" class="w-full bg-surface-container-low border border-outline-variant rounded-xl py-3 px-4 text-sm text-on-surface outline-none cursor-pointer appearance-none focus:border-primary transition-colors">
+                        <option value="kickoff">Project Kickoff Sync (Explicit/Inferred Owners)</option>
+                        <option value="bug_triage">Critical Bug Triage (High Pressure, Immediate Deadlines)</option>
+                        <option value="roadmap">Roadmap & Open Questions Session</option>
+                    </select>
+                    <span class="material-symbols-outlined absolute right-4 text-on-surface-variant pointer-events-none">arrow_drop_down</span>
+                </div>
+            </div>
+
+            <!-- File Upload Dropzone -->
+            <div class="flex flex-col gap-2">
+                <label class="text-xs font-bold text-outline uppercase tracking-wider">Or Upload File (.txt, .md, .json, .pdf, .docx)</label>
+                <div id="file-dropzone" class="border-2 border-dashed border-outline-variant hover:border-primary/50 hover:bg-surface-container-low rounded-xl p-4 flex flex-col items-center justify-center gap-1 cursor-pointer transition-all">
+                    <span class="material-symbols-outlined text-primary text-[28px]">cloud_upload</span>
+                    <span class="text-xs font-semibold text-on-surface">Click to upload or drag & drop</span>
+                    <span class="text-[10px] text-on-surface-variant">TXT, MD, JSON, PDF, or Word DOCX</span>
+                    <input type="file" id="file-input" class="hidden" accept=".txt,.md,.json,.pdf,.docx,.doc"/>
+                </div>
+            </div>
+
+            <!-- Textarea Editor -->
+            <div class="flex-1 min-h-[300px] flex">
+                <textarea id="transcript-input" placeholder="Paste your conversation transcript here..." class="w-full bg-surface-container-low border border-outline-variant rounded-xl p-4 text-sm text-on-surface leading-relaxed resize-none outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"></textarea>
+            </div>
+
+            <!-- Run Button -->
+            <button id="run-pipeline-btn" class="w-full bg-primary text-on-primary py-4 rounded-xl text-md font-bold flex items-center justify-center gap-2 shadow-md hover:brightness-110 active:scale-[0.98] transition-all">
+                <span class="material-symbols-outlined">bolt</span>
+                <span class="btn-text">Execute Multi-Agent Pipeline</span>
+            </button>
+        </section>
+
+        <!-- Right Panel: Agent Outputs & Results Workspace -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 flex flex-col shadow-sm min-h-[600px] relative">
+            
+            <!-- Agent Stepper Flow -->
+            <div class="flex justify-between items-center bg-surface-container-low border border-outline-variant rounded-2xl p-4 mb-6 gap-4">
+                <div class="flex-1 flex items-center gap-3" id="step-listener">
+                    <div class="step-icon-container w-9 h-9 rounded-full bg-surface-container-lowest text-outline border border-outline-variant flex items-center justify-center transition-all">
+                        <span class="material-symbols-outlined text-[20px]">description</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xs font-bold text-on-surface-variant leading-none">Listener Agent</span>
+                        <span class="step-status text-[10px] text-outline mt-0.5">Idle</span>
+                    </div>
+                </div>
+                
+                <div class="h-[1px] bg-outline-variant flex-1"></div>
+
+                <div class="flex-1 flex items-center gap-3" id="step-assigner">
+                    <div class="step-icon-container w-9 h-9 rounded-full bg-surface-container-lowest text-outline border border-outline-variant flex items-center justify-center transition-all">
+                        <span class="material-symbols-outlined text-[20px]">assignment_ind</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xs font-bold text-on-surface-variant leading-none">Assigner Agent</span>
+                        <span class="step-status text-[10px] text-outline mt-0.5">Idle</span>
+                    </div>
+                </div>
+
+                <div class="h-[1px] bg-outline-variant flex-1"></div>
+
+                <div class="flex-1 flex items-center gap-3" id="step-router">
+                    <div class="step-icon-container w-9 h-9 rounded-full bg-surface-container-lowest text-outline border border-outline-variant flex items-center justify-center transition-all">
+                        <span class="material-symbols-outlined text-[20px]">forum</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xs font-bold text-on-surface-variant leading-none">Router Agent</span>
+                        <span class="step-status text-[10px] text-outline mt-0.5">Idle</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Results Output -->
+            <div id="dashboard-output" class="hidden flex-col gap-6">
+                <!-- Meta Info & Tabs Header -->
+                <div class="bg-surface-container-low border border-outline-variant rounded-2xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 text-primary">
+                            <span class="material-symbols-outlined text-[18px]">event_note</span>
+                            <h3 id="display-meeting-title" class="font-bold text-on-surface font-headline-sm">Product Strategy Sync</h3>
+                        </div>
+                        <div class="flex items-center gap-1 text-xs text-on-surface-variant mt-1">
+                            <span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                            <span id="display-meeting-date">2026-07-18</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Navigation Tabs -->
+                    <div class="flex bg-surface-container-lowest p-1 rounded-xl border border-outline-variant">
+                        <button class="tab-btn py-2 px-4 rounded-lg text-xs font-bold text-primary bg-surface-container-low shadow-sm transition-all" data-tab="tab-action-items">Action Items</button>
+                        <button class="tab-btn py-2 px-4 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary transition-all" data-tab="tab-decisions">Decisions</button>
+                        <button class="tab-btn py-2 px-4 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary transition-all" data-tab="tab-follow-ups">Follow-Ups</button>
+                        <button class="tab-btn py-2 px-4 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary transition-all" data-tab="tab-raw-schemas">Contracts</button>
+                    </div>
+                </div>
+
+                <!-- Tab Panels -->
+                <div class="tab-panels">
+                    
+                    <!-- Action Items Tab -->
+                    <div class="tab-panel active" id="tab-action-items">
+                        <!-- Nagging Assistant Panel -->
+                        <div class="bg-tertiary-fixed text-on-tertiary-fixed border border-tertiary/20 rounded-2xl p-4 mb-6 hidden" id="nagging-panel">
+                            <div class="flex items-start gap-3">
+                                <span class="material-symbols-outlined text-tertiary text-[22px] pulse-animation">notifications_active</span>
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-sm text-tertiary">Nagging Assistant — "It Remembers"</h4>
+                                    <p class="text-xs text-on-surface-variant mt-0.5">The following tasks from previous meetings are still pending:</p>
+                                    <div class="flex flex-col gap-2 mt-3" id="nagging-tasks-list">
+                                        <!-- Dynamic pending items -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Header Actions -->
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                            <div class="flex items-center gap-4">
+                                <span class="font-bold text-md text-on-surface">Action Items</span>
+                                <div class="flex gap-2">
+                                    <button class="flex items-center gap-1 py-1.5 px-3 rounded-lg border border-outline-variant bg-surface text-xs font-bold text-on-surface-variant hover:text-primary transition-all" id="push-notion-btn">
+                                        📓 Notion
+                                    </button>
+                                    <button class="flex items-center gap-1 py-1.5 px-3 rounded-lg border border-outline-variant bg-surface text-xs font-bold text-on-surface-variant hover:text-primary transition-all" id="push-trello-btn">
+                                        📋 Trello
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Filters -->
+                            <div class="flex bg-surface-container-low p-1 rounded-xl border border-outline-variant">
+                                <button class="filter-btn py-1 px-3 rounded-lg text-xs font-semibold text-primary bg-surface-container-lowest" data-filter="all">All</button>
+                                <button class="filter-btn py-1 px-3 rounded-lg text-xs font-semibold text-on-surface-variant" data-filter="high">High Confidence</button>
+                                <button class="filter-btn py-1 px-3 rounded-lg text-xs font-semibold text-on-surface-variant" data-filter="low">Needs Confirmation</button>
+                            </div>
+                        </div>
+
+                        <!-- Card list container -->
+                        <div class="flex flex-col gap-4" id="action-items-cards-container">
+                            <!-- Dynamic Cards -->
+                        </div>
+                    </div>
+
+                    <!-- Decisions Tab -->
+                    <div class="tab-panel" id="tab-decisions">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Decisions Reached -->
+                            <div class="flex flex-col gap-4">
+                                <div class="flex items-center gap-2 border-b border-outline-variant pb-2">
+                                    <span class="material-symbols-outlined text-secondary text-[22px]">check_circle</span>
+                                    <h4 class="font-bold text-sm text-on-surface">Decisions Reached</h4>
+                                </div>
+                                <div class="flex flex-col gap-3" id="decisions-list">
+                                    <!-- Dynamic cards -->
+                                </div>
+                            </div>
+
+                            <!-- Open Questions -->
+                            <div class="flex flex-col gap-4">
+                                <div class="flex items-center gap-2 border-b border-outline-variant pb-2">
+                                    <span class="material-symbols-outlined text-primary text-[22px]">help</span>
+                                    <h4 class="font-bold text-sm text-on-surface">Open Questions</h4>
+                                </div>
+                                <div class="flex flex-col gap-3" id="questions-list">
+                                    <!-- Dynamic cards -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Follow-Ups Tab -->
+                    <div class="tab-panel" id="tab-follow-ups">
+                        <div class="flex flex-col gap-6">
+                            <!-- Slack Version -->
+                            <div class="flex flex-col gap-3">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-bold text-on-surface-variant flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px]">forum</span> Slack Delivery Notification
+                                    </label>
+                                    <button class="text-xs font-semibold text-primary flex items-center gap-1 hover:underline" id="copy-slack-btn">
+                                        <span class="material-symbols-outlined text-[14px]">content_copy</span> Copy to Slack
+                                    </button>
+                                </div>
+                                <div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 overflow-x-auto">
+                                    <pre id="slack-preview" class="text-sm text-on-surface font-body-md whitespace-pre-wrap leading-relaxed"></pre>
+                                </div>
+                            </div>
+
+                            <!-- Email Version -->
+                            <div class="flex flex-col gap-3">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-bold text-on-surface-variant flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px]">mail</span> Email Delivery Notice
+                                    </label>
+                                    <button class="text-xs font-semibold text-primary flex items-center gap-1 hover:underline" id="copy-email-btn">
+                                        <span class="material-symbols-outlined text-[14px]">content_copy</span> Copy Subject & Body
+                                    </button>
+                                </div>
+                                <div class="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex flex-col gap-2">
+                                    <div class="text-xs font-bold text-on-surface-variant border-b border-outline-variant/60 pb-2">
+                                        Subject: <span id="email-subject-preview" class="font-normal text-on-surface"></span>
+                                    </div>
+                                    <pre id="email-body-preview" class="text-sm text-on-surface font-body-md whitespace-pre-wrap leading-relaxed mt-2"></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contracts Tab -->
+                    <div class="tab-panel" id="tab-raw-schemas">
+                        <div class="flex bg-surface-container-low p-1 rounded-xl border border-outline-variant max-w-fit mb-4">
+                            <button class="sub-tab-btn py-1.5 px-3 rounded-lg text-xs font-bold text-primary bg-surface-container-lowest shadow-sm transition-all" data-subtab="json-listener">ListenerOutput</button>
+                            <button class="sub-tab-btn py-1.5 px-3 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary transition-all" data-subtab="json-assigner">AssignerOutput</button>
+                            <button class="sub-tab-btn py-1.5 px-3 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary transition-all" data-subtab="json-router">RouterOutput</button>
+                        </div>
+                        <div class="bg-inverse-surface rounded-xl p-4 overflow-x-auto border border-outline-variant">
+                            <pre class="json-output"><code id="json-code-box" class="font-mono text-xs text-primary-fixed-dim leading-relaxed"></code></pre>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+            <!-- Idle / Waiting State -->
+            <div id="idle-workspace-state" class="flex-1 flex flex-col items-center justify-center text-center py-16">
+                <div class="w-16 h-16 rounded-full bg-surface-container-low border border-outline-variant text-primary flex items-center justify-center mb-4 pulse-animation">
+                    <span class="material-symbols-outlined text-[32px]">mic</span>
+                </div>
+                <h3 class="text-md font-bold text-on-surface font-headline-sm">Waiting for Content Input</h3>
+                <p class="text-xs text-on-surface-variant mt-1 max-w-[280px]">Run the multi-agent pipeline to generate contract-validated results</p>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+        // Tab Switcher micro-interactions
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const icon = this.querySelector('.material-symbols-outlined');
+                if (icon && this.innerText.includes('Copy')) {
+                    const originalIcon = icon.innerText;
+                    icon.innerText = 'check';
+                    setTimeout(() => {
+                        icon.innerText = originalIcon;
+                    }, 2000);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
